@@ -95,6 +95,19 @@ const ChatScreen = ({ handleLogout }) => {
 
   const missingFaceCounterRef = useRef(0); 
   const currentUser = auth.currentUser;
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+
+useEffect(() => {
+  const handleResize = () => {
+    setIsMobile(window.innerWidth <= 768);
+  };
+
+  window.addEventListener("resize", handleResize);
+
+  return () => {
+    window.removeEventListener("resize", handleResize);
+  };
+}, []);
 
   const getChatRoomId = (uid1, uid2) => (uid1 < uid2 ? `${uid1}_${uid2}` : `${uid2}_${uid1}`);
   const getSecretPassphrase = () => {
@@ -856,8 +869,15 @@ const ChatScreen = ({ handleLogout }) => {
       )}
 
       {/* MAIN LAYOUT STRUCTURE */}
-      <div style={{...styles.sidebar, width: '30%', borderRight: `1px solid ${currentStyles.borderColor}`, display: 'flex', flexDirection: 'column'}}>
-        {/* SIDEBAR HEADER */}
+      <div
+  style={{
+    ...styles.sidebar,
+    width: isMobile ? "100%" : "30%",
+    display: activeChat && isMobile ? "none" : "flex",
+    borderRight: `1px solid ${currentStyles.borderColor}`,
+    flexDirection: "column"
+  }}
+>
         <div style={{...styles.sidebarHeader, backgroundColor: currentStyles.headerBg, color: currentStyles.textColor}}>
           <div style={{display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer'}} onClick={() => setShowProfileModal(true)}>
             <div style={{width: '40px', height: '40px', borderRadius: '50%', backgroundColor: '#00a884', display: 'flex', justifyContent: 'center', alignItems: 'center', overflow:'hidden'}}>
@@ -916,12 +936,34 @@ const ChatScreen = ({ handleLogout }) => {
       </div>
 
       {/* CHAT WINDOW SECTION */}
-      <div style={{flex: 1, display: 'flex', flexDirection: 'column', background: activeWallpaperBackground, position: 'relative'}}>
+      <div
+  style={{
+    flex: 1,
+    display: (!activeChat && isMobile) ? "none" : "flex",
+    flexDirection: "column",
+    background: activeWallpaperBackground,
+    width: "100%"
+  }}
+>
         {activeChat ? (
           <>
             {/* CHAT BOX HEADER */}
             <div style={{...styles.chatHeader, backgroundColor: currentStyles.headerBg, borderBottom: `1px solid ${currentStyles.borderColor}`, color: currentStyles.textColor}}>
-              <div style={{display: 'flex', alignItems: 'center', gap: '12px'}}>
+              <div style={{display:'flex', alignItems:'center', gap:'12px'}}>
+              {isMobile && (
+  <button
+    onClick={() => setActiveChat(null)}
+    style={{
+      background: "none",
+      border: "none",
+      fontSize: "22px",
+      cursor: "pointer",
+      color: currentStyles.textColor
+    }}
+  >
+    ←
+  </button>
+)}
                 <div style={{width: '40px', height: '40px', borderRadius: '50%', backgroundColor: activeChat.isGroup ? '#075e54' : getAvatarColor(activeChat.name), display: 'flex', justifyContent: 'center', alignItems: 'center', color: '#fff', fontWeight: 'bold', overflow: 'hidden'}}>
                   {activeChat.isGroup ? 'G' : (activeChat.profilePic ? <img src={activeChat.profilePic} alt="" style={{width:'100%', height:'100%', objectFit:'cover'}} /> : activeChat.name[0].toUpperCase())}
                 </div>
@@ -952,12 +994,12 @@ const ChatScreen = ({ handleLogout }) => {
             </div>
 
             {/* MESSAGES CONSOLE SCROLL */}
-            <div style={{flex: 1, overflowY: 'auto', padding: '20px 40px', display: 'flex', flexDirection: 'column', gap: '8px'}}>
+            <div style={{flex: 1, overflowY: 'auto', padding: isMobile ? '10px' : '20px 40px', display: 'flex', flexDirection: 'column', gap: '8px'}}>
               {messages.map((msg) => {
                 const isMe = msg.senderUid === currentUser.uid;
                 const isSelected = selectedMsgId === msg.id;
                 return (
-                  <div key={msg.id} style={{alignSelf: isMe ? 'flex-end' : 'flex-start', maxWidth: '60%', position: 'relative'}}>
+                  <div key={msg.id} style={{alignSelf: isMe ? 'flex-end' : 'flex-start', maxWidth: isMobile ? '85%' : '60%', position: 'relative'}}>
                     <div onClick={() => setSelectedMsgId(isSelected ? null : msg.id)} style={{
                       backgroundColor: isMe ? (darkMode ? '#005c4b' : '#d9fdd3') : (darkMode ? '#202c33' : '#fff'),
                       color: currentStyles.textColor,
